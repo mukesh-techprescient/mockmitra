@@ -21,11 +21,16 @@ function marking(test) {
 function attemptSummary({ attempt, test }, i) {
   const r = attempt.result;
   const secs = (r.sections || []).map((s) => `${s.name} ${s.score}/${s.maxScore} (${s.correct}✓ ${s.incorrect}✗ ${s.unattempted} skipped)`).join('; ');
+  const name = Object.fromEntries(test.sections.map((s) => [s.id, s.name]));
+  const notTaken = (r.sections || []).filter((s) => s.correct + s.incorrect === 0).map((s) => s.name);
+  const early = (attempt.sectionsSubmitted || []).map((s) => name[s.section] || s.section);
   return [
     `### Paper ${i + 1}: ${test.title} [attemptId ${attempt._id}]`,
     `Date ${day(attempt.submittedAt)} · ${test.category?.name || ''} · marking ${marking(test)}`,
     `Score ${r.score}/${r.maxScore} (${pct(r.score, r.maxScore)}%) · ${r.correct} correct, ${r.incorrect} wrong, ${r.unattempted} skipped · time used ${mins(r.timeTakenSec)} of ${test.durationMinutes} min`,
     `Sections: ${secs}`,
+    ...(notTaken.length ? [`Not taken (no question answered, so the total is not a full-paper score): ${notTaken.join(', ')}`] : []),
+    ...(early.length ? [`Submitted section by section (the student locked these sections early to see their scores): ${early.join(', ')}`] : []),
   ].join('\n');
 }
 
