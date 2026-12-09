@@ -1,0 +1,41 @@
+MockMitra: setting up on another machine
+========================================
+
+1. Clone the repo (main is what is live on Netlify)
+
+   git clone https://github.com/mukesh-techprescient/mockmitra.git
+   cd mockmitra
+   npm install
+
+   If git asks you to sign in:  gh auth login
+   Work on a feature branch: pushing main triggers a Netlify build (credits are limited).
+   Put [skip netlify] in a commit message to push without a build.
+
+2. Copy the private files from the old machine PRIVATELY (USB / AirDrop, never git or a public link).
+   They are bundled in  mockmitra-private-<date>.tar.gz  next to the repo folder on the old machine.
+   Unpack it inside the mockmitra folder:
+
+   tar -xzf ../mockmitra-private-<date>.tar.gz
+
+   It contains:
+   .env, atlas-credentials.env  -> secrets (Atlas URI, JWT secret, Anthropic key)
+   samples/                     -> full paper JSON/PDFs (copyrighted; only needed to re-import papers)
+   analysis/                    -> student exports, revision PDFs and their data, formula-sheet sources,
+                                   practice-test JSON, and claude-session/ (old Claude Code transcripts)
+   android/                     -> Android wrapper (generated copy of an old web build)
+
+3. Tools the PDF scripts need: Google Chrome and poppler (brew install poppler).
+
+4. Run the app locally
+
+   npm run dev
+   open http://localhost:5173
+
+5. Continue with Claude Code
+
+   cd mockmitra
+   claude
+   then say: "Read HANDOFF.md and continue"
+
+   CLAUDE.md is loaded automatically. HANDOFF.md has the current state; analysis/claude-session/ has the
+   full earlier transcripts if a detail is missing (they hold student data, so never commit them).

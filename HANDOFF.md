@@ -1,7 +1,49 @@
-# Hand-off — state as of 7 Nov 2026
+# Hand-off — state as of 9 Dec 2026
 
-`main` is live on Netlify and includes everything below (deployed 7 Nov 2026). Pushing `main` starts a
+`main` is live on Netlify and includes everything below (last deployed 9 Dec 2026). Pushing `main` starts a
 Netlify build; use `[skip netlify]` in the commit message for pushes that should not deploy.
+
+## A. Untimed practice tests (deployed 9 Dec 2026)
+`Test.untimed: true` (also in the test JSON schema) means no clock: the attempt gets a deadline 10 years
+out, so it is never auto-submitted, and the exam bar / pause screen / submit dialog / test page / dashboard
+show "No time limit". Code: `server/routes/attempts.js` (UNTIMED_MS), `web/src/pages/Exam.jsx`,
+`TestIntro.jsx`, `Dashboard.jsx`, `server/lib/coachContext.js`.
+
+Five published BITSAT tests use it: "BITSAT Practice: <Subject> Mistakes & Unattempted" (Physics 81,
+Chemistry 101, Mathematics 201, English 31, LR 41 questions). Each holds every question the main student
+answered wrong or skipped in Mock 1, Mock 2 and FT3–FT9 (one section, so the result shows only after the
+whole test is submitted), +3 / −1 / 0, grouped by topic; each explanation ends with a **Source:** line
+(paper, question number, what was answered). Test ids are in `analysis/practice-tests/import-ids.txt`.
+To refresh them after new papers: extract → build-practice-tests → `import-test.js <file> --replace <id>`.
+
+## B. Revision PDFs for the main student (offline, in `analysis/out/`, gitignored)
+- `BITSAT-Question-Review/<Subject>-Mistakes.pdf` and `-Unattempted.pdf` (Physics, Chemistry, Maths,
+  English, LR): questions with options first, then answer key and explanations; grouped by topic.
+  Built by `tools/question-review/` (see below). Covers Mock 1, Mock 2, FT3–FT9.
+- `<Subject>-Formula-Sheet.pdf` (Physics, Chemistry, Maths): only the formulas/facts behind those missed
+  questions, every symbol explained. Built by `tools/formula-sheet/`. Covers the same 9 papers.
+  (`PCM-Formula-Sheet.pdf` is an older combined version and was not updated.)
+
+Pipeline (all scripts take paths relative to the repo; data lives in gitignored `analysis/`):
+1. `node --env-file=.env tools/question-review/extract.mjs <student email>` → `analysis/question-review/data/`
+   (latest submitted attempt per BITSAT paper; in-progress attempts are ignored).
+2. `node tools/question-review/build-doc.mjs analysis/question-review/data/<subject>-<kind>.json <out.pdf>`
+   — needs Google Chrome + `pdfinfo`. Applies `tools/question-review/fixes.mjs` (paper corrections found by
+   review agents; the DB papers are NOT corrected — apply them with `import-test.js --replace` if wanted).
+3. Formula sheets: `node tools/formula-sheet/prep.mjs` writes `analysis/formula-sheet/<subject>-new.md`
+   (missed questions not yet covered); add entries to `analysis/formula-sheet/<subject>.sym.json` following
+   `tools/formula-sheet/SPEC.md` (one subagent per subject worked well); first copy the current
+   `.sym.json` files to `analysis/formula-sheet/base/` so `check.mjs` can diff against them; then
+   `node tools/formula-sheet/check.mjs <subject>` and
+   `node tools/formula-sheet/build-subject.mjs $PWD <subject> out.html`, print with headless Chrome
+   (`--headless=new --no-pdf-header-footer --virtual-time-budget=10000 --print-to-pdf=...`).
+4. `node tools/question-review/build-practice-tests.mjs` → `analysis/practice-tests/practice-*.json`.
+
+## C. Attempt maintenance done by hand
+- FT7 for the main student was re-opened on request (paused, +40 min, answers kept; Physics/Chemistry/Maths
+  stayed locked) and has since been resubmitted. Backup of the original attempt:
+  `analysis/out/ft7-attempt-backup-2026-12-07.json`.
+- The same student has an older in-progress FT5 attempt (35 answers) alongside the submitted one.
 
 ## 0. Section submit (deployed)
 During a test, "Submit <section>" locks that section's answers and shows its score at once, with each
@@ -56,8 +98,9 @@ To switch it on in production:
 - `.env` (Atlas URI, JWT secret, Anthropic key) and `atlas-credentials.env`.
 - `samples/bitsat-*-full.json`, `samples/pdfs/` — full paper JSON/PDFs (copyrighted; kept out of the public
   repo). Only needed to re-import; the tests are already in Atlas.
-- `analysis/` — student performance exports, offline coach reports, and the maths weak-topic question
-  bank PDF (`analysis/out/Maths-Weak-Topic-Bank.pdf`).
+- `analysis/` — student performance exports, offline coach reports, the revision PDFs and their data
+  (sections A–B), and `analysis/claude-session/` (raw Claude Code transcripts and memory of the earlier
+  sessions; they contain student data, so never commit them).
 - `android/` — a Capacitor Android wrapper, untracked. Its bundled JS still points at the old Netlify URL
   (`precious-croquembouche-9a8bb5.netlify.app`, now 404); `web/src/api.js` has no API-base setting yet, so
   the app needs that added and a rebuild.
@@ -66,4 +109,6 @@ To switch it on in production:
 - Add `ANTHROPIC_API_KEY` in Netlify so the AI coach appears (section 1).
 - Android app: add an API base URL setting and rebuild (section 3).
 - Optional: load the 74-question maths weak-topic bank into the app as a practice test.
+- Optional: apply the corrections in `tools/question-review/fixes.mjs` to the live papers.
+- After the student takes FT10 (or more papers): re-run section B and refresh the practice tests (A).
 - Optional: sort tests by paper number instead of newest-first.
