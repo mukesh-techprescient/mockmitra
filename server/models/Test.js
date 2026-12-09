@@ -29,6 +29,7 @@ const testSchema = new mongoose.Schema(
     year: Number,
     description: String,
     durationMinutes: { type: Number, required: true },
+    untimed: { type: Boolean, default: false }, // practice sets: no clock, durationMinutes is ignored
     marking: {
       correct: { type: Number, default: 1 },
       incorrect: { type: Number, default: 0 },

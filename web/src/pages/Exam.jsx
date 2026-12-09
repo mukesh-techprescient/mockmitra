@@ -200,12 +200,12 @@ export default function Exam() {
     const tick = () => {
       const left = (deadlineRef.current - (Date.now() + offsetRef.current)) / 1000;
       setRemaining(Math.max(0, left));
-      if (left <= 0) submit(true);
+      if (left <= 0 && !test?.untimed) submit(true);
     };
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [attemptId, paused, submit]);
+  }, [attemptId, paused, submit, test?.untimed]);
 
   // ---- navigation
   const qs = test?.questions || [];
@@ -257,7 +257,7 @@ export default function Exam() {
           <h1>Your test is paused</h1>
           <p className="muted">{test.title}</p>
           <div className="stats-row">
-            <div><b>{fmtDuration(remaining)}</b><span>Time left (stopped)</span></div>
+            {!test.untimed && <div><b>{fmtDuration(remaining)}</b><span>Time left (stopped)</span></div>}
             <div><b>{answered}/{total}</b><span>Answered</span></div>
           </div>
           <p className="muted small">
@@ -273,7 +273,7 @@ export default function Exam() {
   }
 
   const sectionName = (id) => test.sections.find((s) => s.id === id)?.name;
-  const low = remaining < 300;
+  const low = !test.untimed && remaining < 300;
   const liveSections = test.sections.filter((s) => qs.some((x) => x.section === s.id));
   const lockedHere = sectionResults[q.section];
   const qStatus = lockedHere?.statuses[q.qid]; // correct | incorrect | unattempted, once its section is submitted
@@ -300,7 +300,7 @@ export default function Exam() {
       <header className="exam-bar">
         <div className="exam-title">{test.title}</div>
         <div className={`save ${saveState}`}>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Offline – retrying' : 'Saved'}</div>
-        <div className={`timer ${low ? 'low' : ''}`} aria-live="polite">⏱ {fmtDuration(remaining)}</div>
+        <div className={`timer ${low ? 'low' : ''}`} aria-live="polite">{test.untimed ? 'No time limit' : `⏱ ${fmtDuration(remaining)}`}</div>
         <button className="btn sm show-sm" onClick={() => setPaletteOpen((o) => !o)}>Questions</button>
         <button className="btn sm" onClick={pause} disabled={submitting || pauseBusy} title="Stop the clock and hide the questions"><span className="pause-glyph" aria-hidden><i /><i /></span>Pause</button>
         <button className="btn primary sm" onClick={() => setConfirming(true)} disabled={submitting}>Submit</button>
@@ -451,7 +451,7 @@ export default function Exam() {
               <div><b>{counts.unanswered}</b><span>Not answered</span></div>
               <div><b>{counts.flagged}</b><span>Marked</span></div>
             </div>
-            <p className="muted">Time left: {fmtDuration(remaining)}. You can't change answers after submitting.</p>
+            <p className="muted">{!test.untimed && `Time left: ${fmtDuration(remaining)}. `}You can't change answers after submitting.</p>
             <div className="row-end">
               <button className="btn" onClick={() => setConfirming(false)} disabled={submitting}>Keep working</button>
               <button className="btn primary" onClick={() => submit(false)} disabled={submitting}>{submitting ? 'Submitting…' : 'Submit'}</button>

@@ -35,6 +35,7 @@ export const testFileSchema = z
     year: z.number().int().optional(),
     description: z.string().optional(),
     durationMinutes: z.number().positive(),
+    untimed: z.boolean().default(false), // no clock; durationMinutes is ignored
     marking: z
       .object({
         correct: z.number().default(1),

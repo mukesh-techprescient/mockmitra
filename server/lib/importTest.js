@@ -62,6 +62,7 @@ export async function importTest(json, { userId, replaceTestId, createCategory =
     year: data.year,
     description: data.description,
     durationMinutes: data.durationMinutes,
+    untimed: data.untimed,
     marking: data.marking,
     instructions: data.instructions,
     sources: data.sources,
