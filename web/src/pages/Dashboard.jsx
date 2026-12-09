@@ -43,7 +43,7 @@ export default function Dashboard() {
                 <div className="test-title">{t.title}</div>
                 <div className="meta">
                   <span>{t.questionCount} Qs</span>
-                  <span>{t.durationMinutes} min</span>
+                  <span>{t.untimed ? 'No time limit' : `${t.durationMinutes} min`}</span>
                   {t.year && <span>{t.year}</span>}
                 </div>
                 <div className="test-foot">

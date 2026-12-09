@@ -27,7 +27,7 @@ function attemptSummary({ attempt, test }, i) {
   return [
     `### Paper ${i + 1}: ${test.title} [attemptId ${attempt._id}]`,
     `Date ${day(attempt.submittedAt)} · ${test.category?.name || ''} · marking ${marking(test)}`,
-    `Score ${r.score}/${r.maxScore} (${pct(r.score, r.maxScore)}%) · ${r.correct} correct, ${r.incorrect} wrong, ${r.unattempted} skipped · time used ${mins(r.timeTakenSec)} of ${test.durationMinutes} min`,
+    `Score ${r.score}/${r.maxScore} (${pct(r.score, r.maxScore)}%) · ${r.correct} correct, ${r.incorrect} wrong, ${r.unattempted} skipped · time used ${mins(r.timeTakenSec)}${test.untimed ? ' (untimed practice set)' : ` of ${test.durationMinutes} min`}`,
     `Sections: ${secs}`,
     ...(notTaken.length ? [`Not taken (no question answered, so the total is not a full-paper score): ${notTaken.join(', ')}`] : []),
     ...(early.length ? [`Submitted section by section (the student locked these sections early to see their scores): ${early.join(', ')}`] : []),

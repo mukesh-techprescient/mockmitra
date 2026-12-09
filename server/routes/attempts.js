@@ -9,12 +9,14 @@ const r = Router();
 r.use(requireAuth);
 
 const GRACE_MS = 30_000; // allow for network lag on auto-submit
+const UNTIMED_MS = 10 * 365 * 24 * 3600_000; // untimed tests get a deadline that never arrives
 
 // Test metadata only; sent while paused so questions stay hidden.
 const metaView = (test) => ({
   _id: test._id,
   title: test.title,
   durationMinutes: test.durationMinutes,
+  untimed: !!test.untimed,
   sections: test.sections,
   questionCount: test.questions.length,
 });
@@ -24,6 +26,7 @@ const examView = (test) => ({
   _id: test._id,
   title: test.title,
   durationMinutes: test.durationMinutes,
+  untimed: !!test.untimed,
   marking: test.marking,
   sections: test.sections,
   questions: test.questions.map(({ qid, number, section, text, image, options }) => ({ qid, number, section, text, image, options })),
@@ -65,7 +68,7 @@ r.post('/', ah(async (req, res) => {
       {
         $setOnInsert: {
           startedAt,
-          deadline: new Date(startedAt.getTime() + test.durationMinutes * 60_000),
+          deadline: new Date(startedAt.getTime() + (test.untimed ? UNTIMED_MS : test.durationMinutes * 60_000)),
           answers: test.questions.map((q) => ({ qid: q.qid })),
         },
       },

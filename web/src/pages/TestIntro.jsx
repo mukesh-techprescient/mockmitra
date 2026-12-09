@@ -19,7 +19,7 @@ export default function TestIntro() {
         {t.description && <p>{t.description}</p>}
         <div className="stats-row">
           <div><b>{t.questionCount}</b><span>Questions</span></div>
-          <div><b>{t.durationMinutes}</b><span>Minutes</span></div>
+          {t.untimed ? <div><b>∞</b><span>No time limit</span></div> : <div><b>{t.durationMinutes}</b><span>Minutes</span></div>}
           <div><b>+{m.correct}</b><span>Correct</span></div>
           <div><b>{m.incorrect}</b><span>Wrong</span></div>
         </div>
@@ -38,8 +38,14 @@ export default function TestIntro() {
           </>
         )}
         <ul className="instructions muted small">
-          <li>The timer starts when you press Start. Use <b>Pause</b> to stop the clock and hide the questions; resume any time, even after signing out. If you just close the page without pausing, the timer keeps running.</li>
-          <li>Answers save automatically. The test is submitted automatically when time is up.</li>
+          {t.untimed ? (
+            <li>There is no timer. Answers save automatically; use <b>Pause</b> to hide the questions and come back later, even after signing out.</li>
+          ) : (
+            <>
+              <li>The timer starts when you press Start. Use <b>Pause</b> to stop the clock and hide the questions; resume any time, even after signing out. If you just close the page without pausing, the timer keeps running.</li>
+              <li>Answers save automatically. The test is submitted automatically when time is up.</li>
+            </>
+          )}
           <li>Keyboard: A–D or 1–4 to choose, ← → to move between questions.</li>
         </ul>
         <button className="btn primary block" onClick={() => nav(`/exam/${t._id}`)}>Start / resume test</button>
